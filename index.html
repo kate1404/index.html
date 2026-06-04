@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rental Application</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --border: #e4e1d8;
+    --border-strong: #c8c4b8;
+    --text: #1a1916;
+    --muted: #6b6860;
+    --accent: #2d5be3;
+    --accent-bg: #eef2fd;
+    --accent-light: #dae3fb;
+    --success: #1a7a4a;
+    --success-bg: #e8f5ee;
+    --danger: #c0392b;
+    --danger-bg: #fdf0ef;
+    --warning-bg: #fdf8ec;
+    --warning: #a06b0a;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 4rem;
+  }
+  /* Header */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .logo { font-size: 15px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .header-badge {
+    font-size: 12px; font-weight: 500; padding: 4px 10px;
+    background: var(--success-bg); color: var(--success);
+    border-radius: 20px; display: flex; align-items: center; gap: 5px;
+  }
+  .header-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; }
+
+  /* Progress */
+  .progress-wrap { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.75rem 2rem; }
+  .progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .progress-pct { font-size: 12px; font-weight: 600; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .progress-track { height: 4px; background: var(--border); border-radius: 2px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+
+  /* Layout */
+  .container { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 2.5rem 0 2rem; }
+  .hero h1 { font-size: 28px; font-weight: 600; color: var(--text); margin-bottom: 8px; letter-spacing: -0.02em; }
+  .hero p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+  .turnaround-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--warning-bg); color: var(--warning);
+    border: 1px solid #f0d090; border-radius: 20px;
+    font-size: 12px; font-weight: 500; padding: 5px 12px;
+    margin-top: 12px;
+  }
+  .turnaround-pill svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+  /* Section */
+  .section { margin-bottom: 1.5rem; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.875rem; }
+  .section-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: 0.06em; }
+  .badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .badge-req { background: var(--danger-bg); color: var(--danger); }
+  .badge-opt { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+  /* Card */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); }
+
+  /* Fields */
+  .grid { display: grid; gap: 12px; }
+  .col-2 { grid-template-columns: 1fr 1fr; }
+  .col-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .col-1 { grid-template-columns: 1fr; }
+  .span-2 { grid-column: span 2; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-family: 'DM Sans', sans-serif;
+    background: var(--surface); color: var(--text);
+    outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+  }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6860' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; cursor: pointer; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+  .field textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+  .field input::placeholder { color: #b0ada5; }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+  .sub-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; display: block; }
+
+  /* Payment */
+  .payment-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .pay-card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .pay-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+  .pay-card.selected { border: 2px solid var(--accent); background: var(--accent-bg); box-shadow: 0 0 0 3px var(--accent-light); }
+  .pay-icon { font-size: 22px; line-height: 1; }
+  .pay-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .pay-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .pay-card.selected .pay-name { color: var(--accent); }
+
+  /* Dynamic pay fields */
+  .pay-fields { display: none; }
+  .pay-fields.show { display: block; }
+
+  /* Info banner */
+  .info-banner {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--warning-bg); border: 1px solid #f0d090;
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 13px; color: var(--warning); margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .info-banner svg { flex-shrink: 0; margin-top: 1px; }
+  .secure-note { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .secure-note svg { color: var(--success); }
+
+  /* Agreements */
+  .agree-card { display: flex; flex-direction: column; gap: 12px; }
+  .check-row { display: flex; align-items: flex-start; gap: 10px; }
+  .check-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  .check-row label { font-size: 13px; color: var(--muted); line-height: 1.55; cursor: pointer; }
+  .check-row label a { color: var(--accent); text-decoration: none; }
+  .check-row label a:hover { text-decoration: underline; }
+
+  /* Submit area */
+  .submit-area { display: flex; align-items: center; justify-content: space-between; margin-top: 1.75rem; flex-wrap: wrap; gap: 12px; }
+  .fee-note { font-size: 13px; color: var(--muted); }
+  .fee-note strong { color: var(--text); }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-ghost {
+    padding: 10px 18px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--surface);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    color: var(--muted); cursor: pointer; font-weight: 500;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-ghost:hover { background: var(--bg); border-color: var(--border-strong); }
+  .btn-primary {
+    padding: 10px 24px; background: var(--accent);
+    border: none; border-radius: var(--radius-sm); color: #fff;
+    font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; display: flex; align-items: center; gap: 7px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary svg { width: 16px; height: 16px; }
+
+  /* Success overlay */
+  .success-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(247,246,242,0.95); z-index: 200;
+    align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; padding: 2rem;
+  }
+  .success-overlay.show { display: flex; }
+  .success-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--success-bg); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; }
+  .success-icon svg { width: 32px; height: 32px; color: var(--success); }
+  .success-overlay h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .success-overlay p { font-size: 15px; color: var(--muted); max-width: 380px; line-height: 1.6; }
+  .success-overlay .ref { font-family: 'DM Mono', monospace; font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 14px; margin-top: 16px; color: var(--text); }
+  .success-overlay .timeline { display: flex; align-items: center; gap: 8px; margin-top: 1.5rem; background: var(--warning-bg); border: 1px solid #f0d090; border-radius: var(--radius-sm); padding: 10px 16px; font-size: 13px; color: var(--warning); font-weight: 500; }
+
+  @media (max-width: 600px) {
+    .col-2, .col-3 { grid-template-columns: 1fr; }
+    .payment-cards { grid-template-columns: 1fr; }
+    .span-2 { grid-column: span 1; }
+    .submit-area { flex-direction: column; align-items: stretch; }
+    .btn-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="logo"><div class="logo-dot"></div>RentApply</div>
+  <div class="header-badge">Secure Application</div>
+</header>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-meta">
+    <span class="progress-label">Application progress</span>
+    <span class="progress-pct" id="pct-label">0%</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<!-- Main -->
+<main class="container">
+  <div class="hero">
+    <h1>Rental application</h1>
+    <p>Complete all required sections to submit your application.<br>We'll review your information and follow up shortly.</p>
+    <div class="turnaround-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      Results within 24 hours
+    </div>
+  </div>
+
+  <!-- 1. Personal -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <span class="section-title">Personal information</span>
+      <span class="badge badge-req">Required</span>
+    </div>
+    <div class="card">
+      <div class="grid col-2">
+        <div class="field"><label>First name</label><input type="text" placeholder="Jane" /></div>
+        <div class="field"><label>Last name</label><input type="text" placeholder="Smith" /></div>
+        <div class="field"><label>Date of birth</label><input type="date" /></div>
+        <div class="field"><label>Social Security / Government ID</label><input type="text" placeholder="XXX-XX-XXXX" /></div>
+        <div class="field"><label>Email address</label><input type="email" placeholder="jane@email.com" /></div>
+        <div class="field"><label>Phone number</label><input type="tel" placeholder="(312) 555-0100" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Address -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <span class="section-title">Current address</span>
+      <span class="badge badge-req">Required</span>
+    </div>
+    <div class="card">
+      <div class="grid col-1">
+        <div class="field"><label>Street address</label><input type="text" placeholder="123 Main St, Apt 4B" /></div>
+      </div>
+      <div class="grid col-3" style="margin-top:12px">
+        <div class="field"><label>City</label><input type="text" placeholder="Chicago" /></div>
+        <div class="field"><label>State</label>
+          <select><option value="">Select…</option><option>IL</option><option>IN</option><option>WI</option><option>NY</option><option>CA</option><option>TX</option><option>FL</option><option>OH</option><option>MI</option></select>
+        </div>
+        <div class="field"><label>ZIP code</label><input type="text" placeholder="60601" maxlength="5" /></div>
+      </div>
+      <div class="grid col-2" style="margin-top:12px">
+        <div class="field"><label>Monthly rent paid</label><input type="text" placeholder="$1,800" /></div>
+        <div class="field"><label>Duration at this address</label><input type="text" placeholder="2 years" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Employment -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <span class="section-title">Employment &amp; income</span>
+      <span class="badge badge-req">Required</span>
+    </div>
+    <div class="card">
+      <div class="grid col-2">
+        <div class="field"><label>Employer name</label><input type="text" placeholder="Acme Corp" /></div>
+        <div class="field"><label>Job title</label><input type="text" placeholder="Software Engineer" /></div>
+        <div class="field"><label>Employment type</label>
+          <select><option value="">Select…</option><option>Full-time</option><option>Part-time</option><option>Self-employed</option><option>Contract</option><option>Retired</option><option>Student</option></select>
+        </div>
+        <div class="field"><label>Gross annual income</label><input type="text" placeholder="$75,000" /></div>
+        <div class="field"><label>Employer phone</label><input type="tel" placeholder="(312) 555-0200" /></div>
+        <div class="field"><label>Employment start date</label><input type="date" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. References -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <span class="section-title">References</span>
+      <span class="badge badge-opt">Optional</span>
+    </div>
+    <div class="card">
+      <span class="sub-label">Previous landlord</span>
+      <div class="grid col-2">
+        <div class="field"><label>Name</label><input type="text" placeholder="John Doe" /></div>
+        <div class="field"><label>Phone</label><input type="tel" placeholder="(312) 555-0300" /></div>
+      </div>
+      <div class="divider"></div>
+      <span class="sub-label">Personal reference</span>
+      <div class="grid col-2">
+        <div class="field"><label>Name</label><input type="text" placeholder="Alice Johnson" /></div>
+        <div class="field"><label>Relationship</label><input type="text" placeholder="Colleague" /></div>
+        <div class="field span-2"><label>Phone</label><input type="tel" placeholder="(312) 555-0400" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Additional -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <span class="section-title">Additional details</span>
+      <span class="badge badge-opt">Optional</span>
+    </div>
+    <div class="card">
+      <div class="grid col-2">
+        <div class="field"><label>Number of occupants</label><input type="number" min="1" max="10" placeholder="2" /></div>
+        <div class="field"><label>Pets</label>
+          <select><option value="">None</option><option>1 dog</option><option>1 cat</option><option>Multiple pets</option><option>Other</option></select>
+        </div>
+        <div class="field"><label>Desired move-in date</label><input type="date" /></div>
+        <div class="field"><label>Lease term</label>
+          <select><option value="">Select…</option><option>Month-to-month</option><option>6 months</option><option>12 months</option><option>24 months</option></select>
+        </div>
+        <div class="field span-2"><label>Additional notes</label><textarea placeholder="Anything else you'd like us to know…"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Payment -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <span class="section-title">Payment options</span>
+      <span class="badge badge-req">Required</span>
+    </div>
+
+    <div class="info-banner">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      A non-refundable application fee of <strong>&nbsp;$50&nbsp;</strong> is required to process your application. Your result will be available within <strong>24 hours</strong> of submission.
+    </div>
+
+    <div class="payment-cards">
+      <div class="pay-card" onclick="selectPayment('bank', this)">
+        <div class="pay-icon">🏦</div>
+        <div class="pay-name">Bank transfer</div>
+        <div class="pay-desc">ACH direct debit — no extra fees</div>
+      </div>
+      <div class="pay-card" onclick="selectPayment('card', this)">
+        <div class="pay-icon">💳</div>
+        <div class="pay-name">Credit / Debit card</div>
+        <div class="pay-desc">Visa, Mastercard, Amex, Discover</div>
+      </div>
+      <div class="pay-card" onclick="selectPayment('digital', this)">
+        <div class="pay-icon">📲</div>
+        <div class="pay-name">Digital wallet</div>
+        <div class="pay-desc">PayPal, Venmo, Cash App, Zelle</div>
+      </div>
+    </div>
+
+    <!-- Bank fields -->
+    <div class="card pay-fields" id="pf-bank">
+      <span class="sub-label">Bank account details</span>
+      <div class="grid col-2">
+        <div class="field"><label>Account holder name</label><input type="text" placeholder="Jane Smith" /></div>
+        <div class="field"><label>Bank name</label><input type="text" placeholder="Chase Bank" /></div>
+        <div class="field"><label>Routing number (9 digits)</label><input type="text" placeholder="021000021" maxlength="9" /></div>
+        <div class="field"><label>Account number</label><input type="password" placeholder="Account number" /></div>
+      </div>
+      <div class="secure-note">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        256-bit SSL encryption — your banking details are never stored.
+      </div>
+    </div>
+
+    <!-- Card fields -->
+    <div class="card pay-fields" id="pf-card">
+      <span class="sub-label">Card details</span>
+      <div class="grid col-2">
+        <div class="field span-2"><label>Cardholder name</label><input type="text" placeholder="Jane Smith" /></div>
+        <div class="field span-2"><label>Card number</label><input type="text" placeholder="1234  5678  9012  3456" maxlength="19" /></div>
+        <div class="field"><label>Expiry date</label><input type="text" placeholder="MM / YY" maxlength="7" /></div>
+        <div class="field"><label>CVV</label><input type="text" placeholder="•••" maxlength="4" /></div>
+      </div>
+      <div class="secure-note">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        PCI-DSS compliant. Card details are tokenized and never stored.
+      </div>
+    </div>
+
+    <!-- Digital wallet fields -->
+    <div class="card pay-fields" id="pf-digital">
+      <span class="sub-label">Digital wallet details</span>
+      <div class="grid col-2">
+        <div class="field"><label>Platform</label>
+          <select><option value="">Select…</option><option>PayPal</option><option>Venmo</option><option>Cash App</option><option>Zelle</option></select>
+        </div>
+        <div class="field"><label>Username / email / phone</label><input type="text" placeholder="@jane or jane@email.com" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Agreements -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <span class="section-title">Agreements</span>
+      <span class="badge badge-req">Required</span>
+    </div>
+    <div class="card agree-card">
+      <div class="check-row">
+        <input type="checkbox" id="chk-bg" onchange="updateProgress()" />
+        <label for="chk-bg">I authorize a background and credit check as part of this rental application process.</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="chk-truth" onchange="updateProgress()" />
+        <label for="chk-truth">I certify that all information provided in this application is true, accurate, and complete to the best of my knowledge.</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="chk-terms" onchange="updateProgress()" />
+        <label for="chk-terms">I agree to the <a href="#">terms &amp; conditions</a> and <a href="#">privacy policy</a>, including the non-refundable $50 application fee.</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="submit-area">
+    <div class="fee-note">Application fee: <strong>$50.00</strong></div>
+    <div class="btn-row">
+      <button class="btn-ghost">Save draft</button>
+      <button class="btn-primary" onclick="handleSubmit()">
+        Submit application
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2>Application submitted!</h2>
+  <p>Thank you for applying. We're reviewing your information and will have a decision for you within 24 hours.</p>
+  <div class="ref" id="ref-num">Ref: —</div>
+  <div class="timeline">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Decision expected within 24 hours
+  </div>
+</div>
+
+<script>
+  let selectedPayment = null;
+
+  function selectPayment(type, el) {
+    document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPayment = type;
+    ['bank','card','digital'].forEach(t => {
+      const el = document.getElementById('pf-' + t);
+      el.classList.toggle('show', t === type);
+    });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const required = document.querySelectorAll(
+      'input[type="text"]:not([id]), input[type="email"], input[type="tel"], input[type="date"], select'
+    );
+    let filled = 0, total = 0;
+    required.forEach(el => {
+      const inHidden = el.closest('.pay-fields:not(.show)');
+      if (inHidden) return;
+      total++;
+      if (el.value && el.value.trim() !== '' && el.value !== 'Select…') filled++;
+    });
+    const checks = document.querySelectorAll('input[type="checkbox"]:checked').length;
+    const pay = selectedPayment ? 1 : 0;
+    const pct = Math.min(100, Math.round(((filled + checks * 2 + pay * 3) / (total + 6 + 3)) * 100));
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('pct-label').textContent = pct + '%';
+  }
+
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    el.addEventListener('input', updateProgress);
+    el.addEventListener('change', updateProgress);
+  });
+
+  function handleSubmit() {
+    const bg = document.getElementById('chk-bg').checked;
+    const truth = document.getElementById('chk-truth').checked;
+    const terms = document.getElementById('chk-terms').checked;
+    if (!bg || !truth || !terms) {
+      alert('Please check all three agreement boxes before submitting.');
+      return;
+    }
+    if (!selectedPayment) {
+      alert('Please select a payment method to proceed.');
+      return;
+    }
+    const ref = 'RA-' + Date.now().toString(36).toUpperCase().slice(-8);
+    document.getElementById('ref-num').textContent = 'Reference: ' + ref;
+    document.getElementById('success-overlay').classList.add('show');
+  }
+</script>
+</body>
+</html>
